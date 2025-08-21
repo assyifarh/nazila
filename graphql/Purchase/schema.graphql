@@ -1,0 +1,45 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type Purchase {
+  purchase_id: ID!
+  purchase_date: DateTime
+  supplier_name: String
+  total_amount: Float
+  note: String
+  created_at: DateTime!
+  updated_at: DateTime!
+}
+
+input PurchaseCreateInput {
+  purchase_date: DateTime
+  supplier_name: String
+  total_amount: Float
+  note: String
+}
+
+input PurchaseUpdateInput {
+  purchase_date: DateTime
+  supplier_name: String
+  total_amount: Float
+  note: String
+}
+
+extend type Query {
+  purchases(search: String): [Purchase!]!
+    @field(resolver: "App\\Http\\Controllers\\PurchaseController@resolve")
+}
+
+extend type Mutation {
+  createPurchase(input: PurchaseCreateInput! @spread): Purchase
+    @create(model: "App\\Models\\Purchase\\Purchase")
+
+  updatePurchase(
+    purchase_id: ID! @eq,
+    input: PurchaseUpdateInput! @spread
+  ): Purchase @update(model: "App\\Models\\Purchase\\Purchase")
+
+  deletePurchase(purchase_id: ID! @eq): Purchase
+    @delete(model: "App\\Models\\Purchase\\Purchase")
+}

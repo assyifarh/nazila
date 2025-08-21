@@ -1,0 +1,65 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type Product {
+  product_id: ID!
+  product_code: String!
+  product_name: String
+  category_id: Int
+  stock: Int
+  purchase_price: Float
+  selling_price: Float
+  wholesale_price: Float!
+  wholesale_min_quantity: Int!
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  category: Category @belongsTo
+#   sale_details: [SaleDetail!]! @hasMany(relation: "saleDetails")
+}
+
+input ProductCreateInput {
+  product_code: String!
+  product_name: String
+  category_id: Int
+  stock: Int
+  purchase_price: Float
+  selling_price: Float
+  wholesale_price: Float!
+  wholesale_min_quantity: Int!
+}
+
+input ProductUpdateInput {
+#   product_code: String
+  product_name: String
+  category_id: Int
+  stock: Int
+  purchase_price: Float
+  selling_price: Float
+  wholesale_price: Float
+  wholesale_min_quantity: Int
+}
+
+extend type Query {
+  products(search: String): [Product!]!
+    @field(resolver: "App\\Models\\Product\\Product@products")
+}
+
+extend type Mutation {
+  createProduct(input: ProductCreateInput! @spread): Product
+    @create(model: "App\\Models\\Product\\Product")
+
+  updateProduct(
+    product_id: ID! @eq,
+    input: ProductUpdateInput! @spread
+  ): Product @update(model: "App\\Models\\Product\\Product")
+
+  deleteProduct(product_id: ID! @eq): Product
+    @delete(model: "App\\Models\\Product\\Product")
+}
+
+type ProductPaginator {
+  data: [Product!]!
+  paginatorInfo: PaginatorInfo!
+}

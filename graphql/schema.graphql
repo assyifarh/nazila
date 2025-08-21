@@ -1,0 +1,22 @@
+"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
+scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+scalar Time @scalar(class: "App\\GraphQL\\Scalars\\Time")
+
+#import ./Category/schema.graphql
+#import ./Customer/schema.graphql
+#import ./Product/schema.graphql
+#import ./Purchase/schema.graphql
+#import ./PurchaseDetail/schema.graphql
+#import ./Return/schema.graphql
+#import ./ReturnDetail/schema.graphql
+#import ./Sale/schema.graphql
+#import ./SaleDetail/schema.graphql
+#import ./StockLog/schema.graphql
+#import ./Transaction/schema.graphql
+#import ./User/schema.graphql
+
+
+
+directive @model(class: String, scopes: [String!]) on OBJECT
+directive @hasMany(relation: String) on FIELD_DEFINITION
+directive @belongsTo(relation: String) on FIELD_DEFINITION

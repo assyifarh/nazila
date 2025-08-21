@@ -1,0 +1,56 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type StockLog {
+  log_id: ID!
+  product_id: ID
+  change_type: String
+  quantity_change: Int
+  date: DateTime
+  note: String
+  activity_date: DateTime
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  product: Product @belongsTo
+}
+
+input CreateStockLogInput {
+  product_id: ID
+  change_type: String!
+  quantity_change: Int!
+  date: DateTime
+  note: String
+  activity_date: DateTime
+}
+
+input UpdateStockLogInput {
+  product_id: ID
+  change_type: String
+  quantity_change: Int
+  date: DateTime
+  note: String
+  activity_date: DateTime
+}
+
+extend type Query {
+  stockLogs(
+    search: String @scope
+    change_type: String
+  ): [StockLog!]! @paginate(model: "App\\Models\\StockLog\\StockLog", defaultCount: 10)
+
+  stockLog(id: ID!): StockLog @find(model: "App\\Models\\StockLog\\StockLog")
+}
+
+
+extend type Mutation {
+  createStockLog(input: CreateStockLogInput!): StockLog
+    @field(resolver: "App\\Models\\StockLog\\StockLog@handle")
+
+  updateStockLog(log_id: ID!, input: UpdateStockLogInput!): StockLog
+    @field(resolver: "App\\Models\\StockLog\\StockLog@updateStockLog")
+
+  deleteStockLog(log_id: ID!): StockLog
+    @field(resolver: "App\\Models\\StockLog\\StockLog@deleteStockLog")
+}

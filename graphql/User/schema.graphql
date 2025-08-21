@@ -1,0 +1,44 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type User {
+  user_id: ID!
+  username: String!
+  fullname: String!
+  email: String
+  email_verified_at: DateTime
+  role: String
+  is_active: Boolean
+  transactions: [Transaction!] @hasMany
+}
+
+input CreateUserInput {
+  username: String!
+  fullname: String!
+  email: String
+  password: String!
+  role: String
+  is_active: Boolean
+}
+
+input UpdateUserInput {
+  username: String
+  fullname: String
+  email: String
+  password: String
+  role: String
+  is_active: Boolean
+}
+
+type Query {
+  users: [User!]! @all(model: "App\\Models\\User\\User")
+  user(user_id: ID!): User @find(model: "App\\Models\\User\\User", key: "user_id")
+}
+
+type Mutation {
+  createUser(input: CreateUserInput!): User @field(resolver: "App\\Models\\User\\User@handle")
+  updateUser(user_id: ID!, input: UpdateUserInput!): User @field(resolver: "App\\Models\\User\\User@updateUser")
+  deleteUser(user_id: ID!): User @field(resolver: "App\\Models\\User\\User@deleteUser")
+}
+

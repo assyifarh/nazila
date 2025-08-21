@@ -1,0 +1,36 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type Category {
+  category_id: ID!
+  category_name: String!
+  created_at: DateTime
+  updated_at: DateTime
+}
+
+input CategoryCreateInput {
+  category_name: String!
+}
+
+input CategoryUpdateInput {
+  category_name: String
+}
+
+extend type Query {
+  categories(search: String): [Category!]! @field(resolver: "App\\Models\\Category\\Category@categories")
+}
+
+extend type Mutation {
+  createCategory(input: CategoryCreateInput! @spread): Category
+    @create(model: "App\\Models\\Category\\Category")
+
+  updateCategory(
+    category_id: ID! @eq(key: "category_id"),
+    input: CategoryUpdateInput! @spread
+  ): Category
+    @update(model: "App\\Models\\Category\\Category")
+
+  deleteCategory(category_id: ID! @eq(key: "category_id")): Category
+    @delete(model: "App\\Models\\Category\\Category")
+}

@@ -1,0 +1,67 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type Transaction {
+  transaction_id: ID!
+  transaction_date: DateTime
+  user_id: Int
+  type: String
+  amount: Float
+  description: String
+  reference_id: Int
+  reference_type: String
+  created_at: DateTime
+  updated_at: DateTime
+}
+
+input CreateTransactionInput {
+  transaction_date: DateTime
+  user_id: Int
+  type: String
+  amount: Float
+  description: String
+  reference_id: Int
+  reference_type: String
+}
+
+input UpdateTransactionInput {
+  transaction_date: DateTime
+  user_id: Int
+  type: String
+  amount: Float
+  description: String
+  reference_id: Int
+  reference_type: String
+}
+
+extend type Query {
+  transactions(
+    search: String @scope
+    page: Int
+  ): [Transaction!]! @paginate(model: "App\\Models\\Transaction\\Transaction", defaultCount: 10)
+
+  transaction(transaction_id: ID!): Transaction
+    @find(model: "App\\Models\\Transaction\\Transaction", key: "transaction_id")
+}
+
+extend type Mutation {
+  createTransaction(input: CreateTransactionInput!): Transaction
+    @field(resolver: "App\\Models\\Transaction\\Transaction@handle")
+
+  updateTransaction(transaction_id: ID!, input: UpdateTransactionInput!): Transaction
+    @field(resolver: "App\\Models\\Transaction\\Transaction@updateTransaction")
+
+  deleteTransaction(transaction_id: ID!): Transaction
+    @field(resolver: "App\\Models\\Transaction\\Transaction@deleteTransaction")
+}
+
+
+type TransactionStats {
+  totalIncome: Float
+  incomeToday: Float
+}
+
+extend type Query {
+  transactionStats: TransactionStats @field(resolver: "App\\Http\\Controllers\\TransactionController@stats")
+}

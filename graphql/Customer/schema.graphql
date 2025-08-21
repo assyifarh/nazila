@@ -1,0 +1,52 @@
+scalar DateTime
+scalar Date
+
+type Customer {
+  customer_id: ID!
+  user_id: Int
+  name: String
+  phone: String
+  address: String
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  user: User @belongsTo
+}
+
+type User {
+  user_id: ID!
+  username: String
+}
+
+
+input CustomerCreateInput {
+  user_id: Int
+  name: String
+  phone: String
+  address: String
+}
+
+input CustomerUpdateInput {
+  user_id: Int
+  name: String
+  phone: String
+  address: String
+}
+
+extend type Query {
+  customers(search: String): [Customer!]! @field(resolver: "App\\Http\\Controllers\\CustomerController@customers")
+}
+
+
+extend type Mutation {
+  createCustomer(input: CustomerCreateInput! @spread): Customer
+    @create(model: "App\\Models\\Customer\\Customer")
+
+  updateCustomer(
+    customer_id: ID! @eq,
+    input: CustomerUpdateInput! @spread
+  ): Customer @update(model: "App\\Models\\Customer\\Customer")
+
+  deleteCustomer(customer_id: ID! @eq): Customer
+    @delete(model: "App\\Models\\Customer\\Customer")
+}

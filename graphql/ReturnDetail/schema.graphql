@@ -1,0 +1,51 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type ReturnDetail {
+  detail_id: ID!
+  return_id: Int
+  product_id: Int
+  quantity: Int!
+  price: Float!
+  subtotal: Float!
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  return: Return @belongsTo
+  product: Product @belongsTo
+}
+
+input ReturnDetailCreateInput {
+  return_id: Int
+  product_id: Int
+  quantity: Int!
+  price: Float!
+  subtotal: Float!
+}
+
+input ReturnDetailUpdateInput {
+  return_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+  subtotal: Float
+}
+
+extend type Query {
+  returnDetails: [ReturnDetail!]! @all(model: "App\\Models\\ReturnDetail\\ReturnDetail")
+  returnDetail(detail_id: ID! @eq): ReturnDetail @find(model: "App\\Models\\ReturnDetail\\ReturnDetail")
+}
+
+extend type Mutation {
+  createReturnDetail(input: ReturnDetailCreateInput! @spread): ReturnDetail
+    @create(model: "App\\Models\\ReturnDetail\\ReturnDetail")
+
+  updateReturnDetail(
+    detail_id: ID! @eq,
+    input: ReturnDetailUpdateInput! @spread
+  ): ReturnDetail @update(model: "App\\Models\\ReturnDetail\\ReturnDetail")
+
+  deleteReturnDetail(detail_id: ID! @eq): ReturnDetail
+    @delete(model: "App\\Models\\ReturnDetail\\ReturnDetail")
+}

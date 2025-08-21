@@ -1,0 +1,60 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type Return {
+  return_id: ID!
+  sale_id: Int
+  customer_id: Int
+  return_date: Date!
+  total_return: Float!
+  reason: String
+  status: ReturnStatus!
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  sale: Sale @belongsTo
+  customer: Customer @belongsTo
+}
+
+enum ReturnStatus {
+  pending
+  approved
+  rejected
+}
+
+input ReturnCreateInput {
+  sale_id: Int
+  customer_id: Int
+  return_date: Date!
+  total_return: Float!
+  reason: String
+  status: ReturnStatus!
+}
+
+input ReturnUpdateInput {
+  sale_id: Int
+  customer_id: Int
+  return_date: Date
+  total_return: Float
+  reason: String
+  status: ReturnStatus
+}
+
+extend type Query {
+  returns: [Return!]! @all(model: "App\\Models\\Return\\ReturnModel")
+  return(return_id: ID! @eq): Return @find(model: "App\\Models\\Return\\ReturnModel")
+}
+
+extend type Mutation {
+  createReturn(input: ReturnCreateInput! @spread): Return
+    @create(model: "App\\Models\\Return\\ReturnModel")
+
+  updateReturn(
+    return_id: ID! @eq,
+    input: ReturnUpdateInput! @spread
+  ): Return @update(model: "App\\Models\\Return\\ReturnModel")
+
+  deleteReturn(return_id: ID! @eq): Return
+    @delete(model: "App\\Models\\Return\\ReturnModel")
+}

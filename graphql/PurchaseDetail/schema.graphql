@@ -1,0 +1,49 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type PurchaseDetail {
+  detail_id: ID!
+  purchase_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+  subtotal: Float
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  purchase: Purchase @belongsTo
+  product: Product @belongsTo
+}
+
+input PurchaseDetailCreateInput {
+  purchase_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+}
+
+input PurchaseDetailUpdateInput {
+  purchase_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+}
+
+extend type Query {
+  purchaseDetails(search: String): [PurchaseDetail!]!
+    @field(resolver: "App\\Http\\Controllers\\PurchaseDetailController@purchaseDetails")
+}
+
+extend type Mutation {
+  createPurchaseDetail(input: PurchaseDetailCreateInput! @spread): PurchaseDetail
+    @create(model: "App\\Models\\PurchaseDetail\\PurchaseDetail")
+
+  updatePurchaseDetail(
+    detail_id: ID! @eq,
+    input: PurchaseDetailUpdateInput! @spread
+  ): PurchaseDetail @update(model: "App\\Models\\PurchaseDetail\\PurchaseDetail")
+
+  deletePurchaseDetail(detail_id: ID! @eq): PurchaseDetail
+    @delete(model: "App\\Models\\PurchaseDetail\\PurchaseDetail")
+}

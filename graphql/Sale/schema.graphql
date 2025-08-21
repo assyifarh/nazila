@@ -1,0 +1,102 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type Sale {
+  sale_id: ID!
+  customer_id: Int
+  user_id: Int
+  date: Date
+  total: Float
+  payment_status: PaymentStatus
+  paid_amount: Float
+  due_date: Date
+  sale_type: SaleType
+  payment_method: PaymentMethod
+  note: String
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  customer: Customer @belongsTo
+  user: User @belongsTo
+  saleDetails: [SaleDetail!]! @hasMany
+}
+
+type SaleDetail {
+    detail_id: ID!
+    sale_id: ID
+    product: Product @belongsTo
+    product_id: Int
+    quantity: Int
+    price: Float
+    subtotal: Float
+}
+
+# type Product {
+#   product_id: ID!
+#   product_code: String!
+#   product_name: String
+#   selling_price: Float
+#   wholesale_price: Float!
+
+# }
+
+enum PaymentStatus {
+  paid
+  partial
+  unpaid
+}
+
+enum SaleType {
+  eceran
+  grosir
+}
+
+enum PaymentMethod {
+  cash
+  transfer
+}
+
+input SaleCreateInput {
+  customer_id: Int
+  user_id: Int
+  date: Date
+  total: Float
+  payment_status: PaymentStatus
+  paid_amount: Float
+  due_date: Date
+  sale_type: SaleType
+  payment_method: PaymentMethod
+  note: String
+}
+
+input SaleUpdateInput {
+  customer_id: Int
+  user_id: Int
+  date: Date
+  total: Float
+  payment_status: PaymentStatus
+  paid_amount: Float
+  due_date: Date
+  sale_type: SaleType
+  payment_method: PaymentMethod
+  note: String
+}
+
+extend type Query {
+  sales(search: String): [Sale!]!
+    @field(resolver: "App\\Http\\Controllers\\SaleController@sales")
+}
+
+extend type Mutation {
+  createSale(input: SaleCreateInput! @spread): Sale
+    @create(model: "App\\Models\\Sale\\Sale")
+
+  updateSale(
+    sale_id: ID! @eq,
+    input: SaleUpdateInput! @spread
+  ): Sale @update(model: "App\\Models\\Sale\\Sale")
+
+  deleteSale(sale_id: ID! @eq): Sale
+    @delete(model: "App\\Models\\Sale\\Sale")
+}

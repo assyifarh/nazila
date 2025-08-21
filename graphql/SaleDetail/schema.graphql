@@ -1,0 +1,51 @@
+scalar DateTime
+scalar Date
+scalar Time
+
+type SaleDetail {
+  detail_id: ID!
+  sale_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+  subtotal: Float
+  created_at: DateTime!
+  updated_at: DateTime!
+
+  sale: Sale @belongsTo
+  product: Product @belongsTo
+}
+
+input CreateSaleDetailInput {
+  sale_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+}
+
+input UpdateSaleDetailInput {
+  sale_id: Int
+  product_id: Int
+  quantity: Int
+  price: Float
+}
+
+extend type Query {
+  saleDetails: [SaleDetail!]!
+    @all(model: "App\\Models\\SaleDetail\\SaleDetail")
+
+  saleDetail(id: ID!): SaleDetail
+    @find(model: "App\\Models\\SaleDetail\\SaleDetail")
+}
+
+extend type Mutation {
+  createSaleDetail(input: CreateSaleDetailInput!): SaleDetail
+    @field(resolver: "App\\Models\\SaleDetail\\SaleDetail@handle")
+
+  updateSaleDetail(detail_id: ID!, input: UpdateSaleDetailInput!): SaleDetail
+    @field(resolver: "App\\Models\\SaleDetail\\SaleDetail@updateSaleDetail")
+
+  deleteSaleDetail(detail_id: ID!): SaleDetail
+    @field(resolver: "App\\Models\\SaleDetail\\SaleDetail@deleteSaleDetail")
+}
+
